@@ -44,7 +44,7 @@ prometheus:
     enableFeatures:
       - exemplar-storage
 
-
+  
     externalUrl: https://prometheus.infra-x.cloud
     retention: 15d
 
