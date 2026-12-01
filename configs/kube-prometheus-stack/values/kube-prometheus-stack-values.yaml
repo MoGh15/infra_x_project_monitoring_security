@@ -39,6 +39,12 @@ prometheus:
           - prometheus.infra-x.cloud
   
   prometheusSpec:
+
+    enableRemoteWriteReceiver: true
+    enableFeatures:
+      - exemplar-storage
+
+
     externalUrl: https://prometheus.infra-x.cloud
     retention: 15d
 
