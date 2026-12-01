@@ -44,7 +44,7 @@ prometheus:
     enableFeatures:
       - exemplar-storage
 
-
+  
     externalUrl: https://prometheus.infra-x.cloud
     retention: 15d
 
@@ -122,8 +122,8 @@ alertmanager:
     receivers:
       - name: email
         email_configs:
-          - to: 'example@gmail.com'
-            send_resolved: true
+          # - to: 'example@gmail.com'
+          #   send_resolved: true
         #   - to: 'hanin1990102@gmail.com'
         #     send_resolved: true
         #   - to: 'mohammadghannam892@gmail.com'
