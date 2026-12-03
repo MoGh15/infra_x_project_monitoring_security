@@ -5,6 +5,14 @@ app:
       expiration-minutes: ${JWT_EXP_MINUTES:120}
   admin:
     default-password: ${ADMIN_DEFAULT_PASSWORD:changeme}
+  # Workshop-Fehler, standardmaessig aus (BUG_*=true zum Einschalten)
+  bugs:
+    n-plus-one-list: ${BUG_N_PLUS_ONE_LIST:false}
+    submit-npe: ${BUG_SUBMIT_NPE:false}
+    done-fails: ${BUG_DONE_FAILS:false}
+    flaky-detail: ${BUG_FLAKY_DETAIL:false}
+    slow-upload: ${BUG_SLOW_UPLOAD:false}
+    memory-leak: ${BUG_MEMORY_LEAK:false}
 
 spring:
   mongodb:

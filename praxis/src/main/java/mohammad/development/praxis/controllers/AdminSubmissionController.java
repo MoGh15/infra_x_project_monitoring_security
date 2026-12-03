@@ -3,6 +3,8 @@ package mohammad.development.praxis.controllers;
 import mohammad.development.praxis.DTOs.AdminSubmissionUpdateRequest;
 import mohammad.development.praxis.DTOs.UpdateStatusRequest;
 import mohammad.development.praxis.modules.metrics.PraxisMetrics;
+import mohammad.development.praxis.modules.workshop.WorkshopBugs;
+import lombok.extern.slf4j.Slf4j;
 import mohammad.development.praxis.modules.patient.Submission;
 import mohammad.development.praxis.modules.patient.SubmissionStatus;
 import mohammad.development.praxis.modules.patient.SubmissionAttachment;
@@ -23,6 +25,7 @@ import org.springframework.data.mongodb.gridfs.GridFsResource;
 
 import java.util.List;
 
+@Slf4j
 @RestController
 @RequestMapping("/api/admin/submissions")
 public class AdminSubmissionController {
@@ -30,13 +33,16 @@ public class AdminSubmissionController {
     private final SubmissionRepository submissionRepository;
     private final GridFsTemplate gridFsTemplate;
     private final PraxisMetrics metrics;
+    private final WorkshopBugs bugs;
 
     public AdminSubmissionController(SubmissionRepository submissionRepository,
                                      GridFsTemplate gridFsTemplate,
-                                     PraxisMetrics metrics) {
+                                     PraxisMetrics metrics,
+                                     WorkshopBugs bugs) {
         this.submissionRepository = submissionRepository;
         this.gridFsTemplate = gridFsTemplate;
         this.metrics = metrics;
+        this.bugs = bugs;
     }
 
     // GET /api/admin/submissions?status=NEW
@@ -44,7 +50,13 @@ public class AdminSubmissionController {
     public List<Submission> list(@RequestParam(name = "status", required = false) SubmissionStatus status) {
         if (status == null) {
             // default: neueste zuerst
-            return submissionRepository.findAll()
+            List<Submission> all = submissionRepository.findAll();
+            if (bugs.nPlusOneList()) {
+                all = all.stream()
+                        .map(s -> submissionRepository.findById(s.getId()).orElse(s))
+                        .toList();
+            }
+            return all
                     .stream()
                     .sorted((a, b) -> b.getCreatedAt().compareTo(a.getCreatedAt()))
                     .toList();
@@ -55,6 +67,10 @@ public class AdminSubmissionController {
     // GET /api/admin/submissions/{id}
     @GetMapping("/{id}")
     public Submission get(@PathVariable String id) {
+        if (bugs.shouldFailDetail()) {
+            log.error("Loading submission {} failed: upstream timeout", id);
+            throw new ResponseStatusException(HttpStatus.SERVICE_UNAVAILABLE, "Service temporarily unavailable");
+        }
         return submissionRepository.findById(id)
                 .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "Submission not found"));
     }
@@ -81,6 +97,10 @@ public class AdminSubmissionController {
                 .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "Submission not found"));
 
         SubmissionStatus previous = s.getStatus();
+        if (bugs.doneFails() && req.getStatus() == SubmissionStatus.DONE) {
+            String previewName = s.getAttachments().get(0).getFileName();
+            log.debug("Archiving preview {}", previewName);
+        }
         s.setStatus(req.getStatus());
         Submission saved = submissionRepository.save(s);
         metrics.statusChanged(s, previous, req.getStatus());

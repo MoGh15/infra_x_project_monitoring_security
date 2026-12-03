@@ -3,6 +3,7 @@ package mohammad.development.praxis.controllers;
 import mohammad.development.praxis.DTOs.SubmissionCreateRequest;
 import mohammad.development.praxis.modules.admin.SseHub;
 import mohammad.development.praxis.modules.metrics.PraxisMetrics;
+import mohammad.development.praxis.modules.workshop.WorkshopBugs;
 import mohammad.development.praxis.modules.patient.Submission;
 import mohammad.development.praxis.modules.patient.SubmissionStatus;
 import mohammad.development.praxis.modules.patient.SubmissionAttachment;
@@ -31,6 +32,7 @@ public class PublicSubmissionController {
     private final SubmissionRepository submissionRepository;
     private final GridFsTemplate gridFsTemplate;
     private final PraxisMetrics metrics;
+    private final WorkshopBugs bugs;
 
     private static final long MAX_FILE_SIZE_BYTES = 10 * 1024 * 1024; // 10MB
     private static final int MAX_FILES = 5;
@@ -45,12 +47,14 @@ public class PublicSubmissionController {
             SseHub hub,
             SubmissionRepository submissionRepository,
             GridFsTemplate gridFsTemplate,
-            PraxisMetrics metrics
+            PraxisMetrics metrics,
+            WorkshopBugs bugs
     ) {
         this.hub = hub;
         this.submissionRepository = submissionRepository;
         this.gridFsTemplate = gridFsTemplate;
         this.metrics = metrics;
+        this.bugs = bugs;
     }
 
     @PostMapping(consumes = MediaType.APPLICATION_JSON_VALUE)
@@ -58,6 +62,7 @@ public class PublicSubmissionController {
     public Submission submit(@RequestBody SubmissionCreateRequest req) {
         validateSignature(req.getSignature());
         Submission sAfterSave = submissionRepository.save(buildSubmission(req));
+        bugs.remember(sAfterSave);
         hub.sendCreated(sAfterSave);
         metrics.submissionCreated(sAfterSave.getFormVersion(), false);
         return sAfterSave;
@@ -73,6 +78,7 @@ public class PublicSubmissionController {
         validateFiles(files);
 
         Submission sAfterSave = submissionRepository.save(buildSubmission(req));
+        bugs.remember(sAfterSave);
         if (files == null || files.isEmpty()) {
             hub.sendCreated(sAfterSave);
             metrics.submissionCreated(sAfterSave.getFormVersion(), false);
@@ -84,6 +90,10 @@ public class PublicSubmissionController {
             for (MultipartFile file : files) {
                 if (file == null || file.isEmpty()) {
                     continue;
+                }
+
+                if (bugs.slowUpload()) {
+                    Thread.sleep(4000);
                 }
 
                 ObjectId storedId = gridFsTemplate.store(
@@ -116,6 +126,10 @@ public class PublicSubmissionController {
     }
 
     private Submission buildSubmission(SubmissionCreateRequest req) {
+        if (bugs.submitNpe()) {
+            req.getPatientData().getAddress().setZip(req.getPatientData().getAddress().getZip().trim());
+        }
+
         Submission s = new Submission();
         s.setStatus(SubmissionStatus.NEW);
         s.setFormVersion(req.getFormVersion() != null ? req.getFormVersion() : "v1");
