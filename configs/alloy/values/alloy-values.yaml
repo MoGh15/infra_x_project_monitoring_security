@@ -46,6 +46,21 @@ alloy:
           endpoint = "0.0.0.0:4318"
         }
         output {
+          traces = [otelcol.processor.filter.drop_noise.input]
+        }
+      }
+      otelcol.processor.filter "drop_noise" {
+        error_mode = "ignore"
+        traces {
+          span = [
+            `IsMatch(attributes["url.path"], "^/actuator")`,
+            `IsMatch(attributes["http.target"], "^/actuator")`,
+            `attributes["db.operation"] == "hello" or attributes["db.operation.name"] == "hello"`,
+            // Everything on the Spring Boot management port (8081), e.g. orphaned Mongo spans of the health indicator
+            `IsMatch(attributes["thread.name"], "^http-nio-8081-")`,
+          ]
+        }
+        output {
           traces = [otelcol.processor.k8sattributes.default.input]
         }
       }
