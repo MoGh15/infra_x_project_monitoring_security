@@ -19,9 +19,9 @@ spec:
         - name: otel-agent
           image: "ghcr.io/open-telemetry/opentelemetry-operator/autoinstrumentation-java:2.34.0"
           command: ["cp", "/javaagent.jar", "/otel/javaagent.jar"]
-          volumeMount:
-            name: otel-agent
-            mountPath: /otel
+          volumeMounts:
+            - name: otel-agent
+              mountPath: /otel
       volumes:
         - name: otel-agent
           emptyDir: {}
@@ -31,10 +31,10 @@ spec:
           imagePullPolicy: {{ .Values.backend.image.pullPolicy }}
           ports:
             - containerPort: 8080
-          volumeMount:
-            name: otel-agent
-            mountPath: /otel
-            readOnly: true
+          volumeMounts:
+            - name: otel-agent
+              mountPath: /otel
+              readOnly: true
           env:
             - name: MONGODB_URI
               value: {{ .Values.backend.env.MONGODB_URI | quote }}
