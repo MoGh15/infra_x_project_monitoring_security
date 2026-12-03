@@ -16,7 +16,7 @@ backend:
   image:
     repository: ghcr.io/mogh15/infra_x_project_monitoring_security/backend
     # Git-Commit-SHA des gebauten Images (wie in .github/workflows/ci-cd.yml); "latest" zeigt auf dasselbe Image
-    tag: 4fd2107ea90cc272e046f185bd470aff1147867d
+    tag: workshop-bugs-1
     pullPolicy: IfNotPresent
   service:
     type: ClusterIP
