@@ -31,6 +31,10 @@ spec:
           imagePullPolicy: {{ .Values.backend.image.pullPolicy }}
           ports:
             - containerPort: 8080
+          volumeMount:
+            name: otel-agent
+            mountPath: /otel
+            readOnly: true
           env:
             - name: MONGODB_URI
               value: {{ .Values.backend.env.MONGODB_URI | quote }}
