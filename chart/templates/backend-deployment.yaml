@@ -15,7 +15,7 @@ spec:
       labels:
         app: backend
     spec:
-      initContainer:
+      initContainers:
         - name: otel-agent
           image: "ghcr.io/open-telemetry/opentelemetry-operator/autoinstrumentation-java:2.34.0"
           command: ["cp", "/javaagent.jar", "/otel/javaagent.jar"]
