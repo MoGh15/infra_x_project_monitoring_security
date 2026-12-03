@@ -28,12 +28,12 @@ backend:
     JWT_EXP_MINUTES: "120"
   # Workshop: absichtliche Fehler einzeln einschalten (true/false), Pod startet dann neu
   bugs:
-    nPlusOneList: false   # Admin-Liste langsam (Tempo: viele Mongo-Spans)
-    submitNpe: false      # Einreichung ohne Adresse -> HTTP 500 (Loki: NullPointerException)
-    doneFails: false      # Status DONE ohne Anhang -> HTTP 500 (Loki/Prometheus 5xx)
-    flakyDetail: false    # Detailansicht scheitert sporadisch mit 503
-    slowUpload: false     # Upload mit Anhang dauert sehr lange (Tempo/Latenz-Histogramm)
-    memoryLeak: false     # Heap waechst bei jeder Einreichung (jvm_memory_used, OOMKilled)
+    nPlusOneList: true   # Admin-Liste langsam (Tempo: viele Mongo-Spans)
+    submitNpe: true      # Einreichung ohne Adresse -> HTTP 500 (Loki: NullPointerException)
+    doneFails: true      # Status DONE ohne Anhang -> HTTP 500 (Loki/Prometheus 5xx)
+    flakyDetail: true    # Detailansicht scheitert sporadisch mit 503
+    slowUpload: true     # Upload mit Anhang dauert sehr lange (Tempo/Latenz-Histogramm)
+    memoryLeak: true     # Heap waechst bei jeder Einreichung (jvm_memory_used, OOMKilled)
   secrets:
     JWT_SECRET: CHANGE_ME_very_long_secret_at_least_32_chars
     ADMIN_DEFAULT_PASSWORD: CHANGE_ME
