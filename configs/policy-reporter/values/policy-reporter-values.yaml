@@ -1,0 +1,29 @@
+ui:
+  enabled: true
+
+  ingress:
+    enabled: true
+    className: nginx
+    annotations:
+      external-dns.alpha.kubernetes.io/hostname: policy-reporter.infra-x.cloud
+      cert-manager.io/cluster-issuer: letsencrypt-ovh-prod
+    hosts:
+      - host: policy-reporter.infra-x.cloud
+        paths:
+          - path: /
+            pathType: Prefix
+    tls:
+      - secretName: policy-reporter-tls
+        hosts:
+          - policy-reporter.infra-x.cloud
+
+# Kyverno-Plugin: zeigt Policy-Details (Beschreibung, Regeln) in der UI.
+plugin:
+  kyverno:
+    enabled: true
+
+metrics:
+  enabled: true
+
+monitoring:
+  enabled: true

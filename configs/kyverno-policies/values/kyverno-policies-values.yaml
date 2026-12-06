@@ -1,0 +1,6 @@
+# Pod Security Standards: baseline | restricted | privileged | custom
+podSecurityStandard: baseline
+podSecuritySeverity: medium
+
+# Audit = nur melden (PolicyReports), Enforce = Ressourcen blockieren.
+validationFailureAction: Audit

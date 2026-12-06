@@ -18,7 +18,7 @@
 # Benötigt: kubectl, git, jq
 #
 # Beispiele:
-#   scripte/deployment.sh --typ normal --application grafana --environment dev-cluster
+#   scripte/deployment.sh --typ normal --application grafana --environment kubernetes-admin@infra-x-monitoring-security
 #   scripte/deployment.sh -t bootstrap -a cert-manager -e staging-cluster
 #
 set -euo pipefail

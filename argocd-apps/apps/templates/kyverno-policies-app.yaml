@@ -1,0 +1,31 @@
+apiVersion: argoproj.io/v1alpha1
+kind: Application
+metadata:
+  name: kyverno-policies
+  namespace: argocd
+  annotations:
+    argocd.argoproj.io/sync-wave: "0"
+spec:
+  project: default
+  sources:
+    - repoURL: https://kyverno.github.io/kyverno/
+      targetRevision: 3.10.0
+      chart: kyverno-policies
+      helm:
+        valueFiles:
+          - $myrepo/configs/kyverno-policies/values/kyverno-policies-values.yaml
+    - repoURL: https://github.com/MoGh15/infra_x_project_monitoring_security.git
+      targetRevision: main
+      ref: myrepo
+
+  destination:
+    server: https://kubernetes.default.svc
+    namespace: kyverno
+  syncPolicy:
+    automated:
+      prune: true
+      selfHeal: true
+    syncOptions:
+      - CreateNamespace=true
+      # ClusterPolicy-CRD kommt erst mit der kyverno-App.
+      - SkipDryRunOnMissingResource=true
