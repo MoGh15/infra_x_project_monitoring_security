@@ -2,6 +2,7 @@ apiVersion: policies.kyverno.io/v1
 kind: ValidatingPolicy
 metadata:
   name: specific-image-registry
+  namespace: kyverno
 spec:
   validationActions:
     - Audit

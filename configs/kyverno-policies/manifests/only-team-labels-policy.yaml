@@ -2,6 +2,7 @@ apiVersion: policies.kyverno.io/v1
 kind: ValidatingPolicy
 metadata:
   name: require-team-label
+  namespace: kyverno
 spec:
   validationActions:
     - Audit                            

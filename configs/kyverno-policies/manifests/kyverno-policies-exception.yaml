@@ -2,7 +2,7 @@ apiVersion: policies.kyverno.io/v1
 kind: PolicyException
 metadata:
   name: node-exported-host-access
-  namespace: monitoring
+  namespace: kyverno
 
 spec:
   policyRefs:
