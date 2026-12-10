@@ -1,0 +1,24 @@
+# Step 6: allow the praxis backend to send OpenTelemetry traces to Alloy (OTLP HTTP).
+apiVersion: networking.k8s.io/v1
+kind: NetworkPolicy
+metadata:
+  name: allow-backend-egress-to-alloy
+  namespace: praxis
+spec:
+  podSelector:
+    matchLabels:
+      app: backend
+      app.kubernetes.io/instance: praxis
+  policyTypes:
+    - Egress
+  egress:
+    - to:
+        - namespaceSelector:
+            matchLabels:
+              kubernetes.io/metadata.name: alloy
+          podSelector:
+            matchLabels:
+              app.kubernetes.io/name: alloy
+      ports:
+        - protocol: TCP
+          port: 4318
