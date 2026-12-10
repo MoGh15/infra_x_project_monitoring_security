@@ -1,0 +1,25 @@
+# Step 5: allow the praxis backend to reach MongoDB.
+# Ingress on the MongoDB pods is already allowed by the Bitnami chart's own NetworkPolicies
+# (praxis-mongodb / praxis-form-mongodb), so only the backend's egress is needed here.
+# Both MongoDB instances are selected; the backend currently uses praxis-form-mongodb (MONGODB_URI).
+apiVersion: networking.k8s.io/v1
+kind: NetworkPolicy
+metadata:
+  name: allow-backend-egress-to-mongodb
+  namespace: praxis
+spec:
+  podSelector:
+    matchLabels:
+      app: backend
+      app.kubernetes.io/instance: praxis
+  policyTypes:
+    - Egress
+  egress:
+    - to:
+        - podSelector:
+            matchLabels:
+              app.kubernetes.io/name: mongodb
+              app.kubernetes.io/component: mongodb
+      ports:
+        - protocol: TCP
+          port: 27017
