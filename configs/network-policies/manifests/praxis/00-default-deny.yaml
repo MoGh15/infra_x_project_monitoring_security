@@ -1,0 +1,13 @@
+# Schritt 1: Default Deny im Namespace praxis.
+# podSelector {} = alle Pods im Namespace. Ohne ingress-/egress-Regeln ist jeglicher
+# Verkehr verboten – rein und raus (auch DNS). Erlaubt wird danach Regel für Regel.
+apiVersion: networking.k8s.io/v1
+kind: NetworkPolicy
+metadata:
+  name: default-deny-all
+  namespace: praxis
+spec:
+  podSelector: {}
+  policyTypes:
+    - Ingress
+    - Egress
