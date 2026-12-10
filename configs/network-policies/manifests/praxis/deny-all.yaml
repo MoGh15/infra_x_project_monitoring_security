@@ -1,0 +1,13 @@
+apiVersion: network.k8s.io/v1
+kind: NetworkPolicy
+
+metadata:
+  name: deny-all
+  namespace: praxis
+
+spec:
+  podSelector: {}   #{} means all
+  policyTypes:
+    - Ingress
+    - Egress
+
