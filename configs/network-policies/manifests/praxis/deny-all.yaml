@@ -6,7 +6,7 @@ metadata:
   namespace: praxis
 
 spec:
-  podSelector: {}   #{} means all
+  podSelector: {}   #{} means all pods
   policyTypes:
     - Ingress
     - Egress
