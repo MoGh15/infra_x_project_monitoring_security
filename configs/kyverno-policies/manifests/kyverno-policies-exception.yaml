@@ -1,0 +1,19 @@
+apiVersion: policies.kyverno.io/v1
+kind: PolicyException
+metadata:
+  name: node-exported-host-access
+  namespace: monitoring
+
+spec:
+  policyRefs:
+    - name: disallow-host-namespaces
+      kind: ValidatingPolicy
+    - name: disallow-host-path
+      kind: ValidatingPolicy
+    
+  matchConditions:
+    - name: exceptions-cel
+      expression: >-
+        object.metadata.namespace == 'monitoring' &&
+        has(object.metadata.labels) &&
+        object.metadata.labels[?'app.kubernetes.io/name'].orValue('') == 'prometheus-node-exporter'

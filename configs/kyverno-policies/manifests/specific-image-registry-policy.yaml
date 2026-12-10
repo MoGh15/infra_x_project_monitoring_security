@@ -1,0 +1,31 @@
+apiVersion: policies.kyverno.io/v1
+kind: ValidatingPolicy
+metadata:
+  name: specific-image-registry
+spec:
+  validationActions:
+    - Audit
+  matchConstraints:
+    resourceRules:
+      - apiGroups: [""]
+        apiVersions: [v1]
+        operations: [CREATE, UPDATE]
+        resources: [pods]
+    namespaceSelector:
+      matchExpressions:
+        - key: kubernetes.io/metadata.name
+          operator: In
+          values: [praxis]
+  variables:
+    - name: allowedRegistries
+      expression: "['index.docker.io', 'ghcr.io']"
+    - name: images
+      expression: >-
+        object.spec.containers.map(c, c.image) +
+        (has(object.spec.initContainers) ? object.spec.initContainers.map(c, c.image) : [])
+    - name: notAllowed
+      expression: >-
+        variables.images.filter(img, !(parseImageReference(img).registry() in variables.allowedRegistries))
+  validations:
+    - expression: "size(variables.notAllowed) == 0"
+      messageExpression: "'Images must come from Docker Hub or ghcr.io. Not allowed: ' + variables.notAllowed.join(', ')"

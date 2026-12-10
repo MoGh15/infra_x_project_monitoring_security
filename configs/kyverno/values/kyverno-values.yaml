@@ -21,3 +21,8 @@ reportsController:
     enabled: true
 
   replicas: 1
+
+features:
+  policyExceptions:
+    enabled: true
+    namespace: monitoring

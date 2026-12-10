@@ -1,0 +1,21 @@
+apiVersion: policies.kyverno.io/v1
+kind: ValidatingPolicy
+metadata:
+  name: require-team-label
+spec:
+  validationActions:
+    - Audit                            
+  matchConstraints:
+    resourceRules:
+      - apiGroups: [""]
+        apiVersions: [v1]
+        operations: [CREATE, UPDATE]
+        resources: [pods]
+    namespaceSelector:
+      matchExpressions:
+        - key: kubernetes.io/metadata.name
+          operator: In
+          values: [praxis]
+  validations:
+    - expression: "has(object.metadata.labels) && 'infra-x-team' in object.metadata.labels"
+      message: "All Pods must have the label: 'infra-x-team' in praxis namespace"
