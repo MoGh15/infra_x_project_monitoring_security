@@ -16,3 +16,7 @@ configMapGenerator:
   - name: node-exporter-dashboard
     files:
       - node-exporter-dashboard.json
+  # Offizielles Trivy-Operator-Dashboard (grafana.com ID 17813, Rev. 2)
+  - name: trivy-operator-dashboard
+    files:
+      - trivy-operator-dashboard.json
