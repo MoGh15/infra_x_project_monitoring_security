@@ -1,0 +1,36 @@
+# Alle Namespaces scannen (leer = cluster-weit), System-Namespaces ausnehmen.
+targetNamespaces: ""
+excludeNamespaces: "kube-system,kube-public,kube-node-lease,trivy-system"
+
+operator:
+  vulnerabilityScannerEnabled: true
+  # Nur Images der aktuell laufenden Revisionen scannen.
+  vulnerabilityScannerScanOnlyCurrentRevisions: true
+  exposedSecretScannerEnabled: true
+  configAuditScannerEnabled: true
+  rbacAssessmentScannerEnabled: true
+  infraAssessmentScannerEnabled: true
+  clusterComplianceEnabled: true
+
+  scanJobsConcurrentLimit: 3
+  scanJobTimeout: 10m
+
+  # Prometheus-Metriken
+  metricsFindingsEnabled: true
+  metricsVulnIdEnabled: true
+  metricsImageInfo: true
+  metricsExposedSecretInfo: true
+  metricsConfigAuditInfo: true
+  metricsRbacAssessmentInfo: true
+  metricsInfraAssessmentInfo: true
+  metricsClusterComplianceInfo: true
+
+trivy:
+  severity: UNKNOWN,LOW,MEDIUM,HIGH,CRITICAL
+  ignoreUnfixed: false
+
+# Prometheus (kube-prometheus-stack) erfasst alle ServiceMonitors cluster-weit.
+serviceMonitor:
+  enabled: true
+  interval: 60s
+  honorLabels: true
