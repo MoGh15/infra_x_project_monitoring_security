@@ -16,3 +16,6 @@ configMapGenerator:
   - name: node-exporter-dashboard
     files:
       - node-exporter-dashboard.json
+  - name: trivy-operator-dashboard
+    files:
+      - trivy-operator-dashboard.json
