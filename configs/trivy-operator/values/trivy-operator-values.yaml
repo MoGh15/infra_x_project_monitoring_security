@@ -1,0 +1,8 @@
+operator:
+  metricsVulnIdEnabled: true
+  metricsImageInfo: true
+  metricsExposedSecretInfo: true
+  metricsConfigAuditInfo: true
+  
+serviceMonitor:
+  enabled: true
