@@ -1,0 +1,28 @@
+apiVersion: argoproj.io/v1alpha1
+kind: Application
+metadata:
+  name: trivy-operator
+  namespace: argocd
+spec:
+  project: default
+  sources:
+    - repoURL: https://aquasecurity.github.io/helm-charts/
+      targetRevision: 0.39.0
+      chart: trivy-operator
+      helm:
+        valueFiles:
+          - $myrepo/configs/trivy-operator/values/trivy-operator-values.yaml
+    - repoURL: https://github.com/MoGh15/infra_x_project_monitoring_security.git
+      targetRevision: main
+      ref: myrepo
+      
+  destination:
+    server: https://kubernetes.default.svc
+    namespace: trivy-system
+  syncPolicy:
+    automated:
+      prune: true
+      selfHeal: true
+    syncOptions:
+      - CreateNamespace=true
+      - ServerSideApply=true
