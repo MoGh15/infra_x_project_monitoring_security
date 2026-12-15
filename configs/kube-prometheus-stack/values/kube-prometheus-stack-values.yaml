@@ -66,6 +66,7 @@ prometheus:
               storage: 20Gi
 
 alertmanager:
+  enabled: false
   ingress:
     enabled: true
 
