@@ -59,6 +59,7 @@ if [[ "${ENABLE_INGRESS}" == "true" ]]; then
   helm upgrade --install "${RELEASE_NAME}" argo/argo-cd \
     --namespace "${NAMESPACE}" \
     "${COMMON_SET[@]}" \
+     --version 10.20.12 \
     --set 'server.ingress.enabled=true' \
     --set "server.ingress.hostname=${DOMAIN}" \
     --set "server.ingress.ingressClassName=${INGRESS_CLASS}" \
